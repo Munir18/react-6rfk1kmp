@@ -11,7 +11,7 @@ const BORDER = "#E7E8F0";
 const SOFT = "#F5F6FA";
 const ADMIN_CODE = "danial2026"; // Danial: change this to your own passcode
 
-const HEADSHOT = "/headshot.jpg"; // TODO: replace with your photo path e.g. "/danial.jpg" once uploaded to the repo
+const HEADSHOT = "/headshot.jpg";
 
 function PhotoOrMonogram({ className = "", style = {} }) {
   if (HEADSHOT) return <img src={HEADSHOT} alt="Muhammad Danial Muzaffar" className={className} style={style} />;
@@ -162,12 +162,12 @@ function ProjectCard({ p }) {
 function HomePage({ projects }) {
   return (
     <Page>
-      <header className="relative h-[78vh] min-h-[520px] overflow-hidden">
-        <PhotoOrMonogram className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "50% 12%" }} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,22,31,0.15) 0%, rgba(20,22,31,0.55) 55%, rgba(20,22,31,0.92) 100%)" }} />
+      <header className="relative h-[92vh] sm:h-[78vh] min-h-[560px] overflow-hidden">
+        <PhotoOrMonogram className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "70% 8%" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(20,22,31,0.55) 0%, rgba(20,22,31,0.7) 40%, rgba(20,22,31,0.96) 100%)" }} />
         <div className="relative h-full max-w-6xl mx-auto px-6 flex flex-col justify-end pb-14">
           <p className="font-mono text-xs tracking-[0.2em] uppercase mb-4" style={{ color: "#B9C0FF" }}>E-commerce &amp; AI Automation Specialist</p>
-          <H2 light className="text-4xl sm:text-6xl mb-5 max-w-3xl">
+          <H2 light className="text-3xl sm:text-6xl mb-5 max-w-3xl">
             I replace manual e-commerce work with systems that run day and night.
           </H2>
           <p className="text-lg max-w-xl mb-8" style={{ color: "#DADCE8" }}>
