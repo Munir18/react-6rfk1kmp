@@ -11,7 +11,7 @@ const BORDER = "#E7E8F0";
 const SOFT = "#F5F6FA";
 const ADMIN_CODE = "danial2026"; // Danial: change this to your own passcode
 
-const HEADSHOT = "/danial.jpg"; // TODO: replace with your photo path e.g. "/danial.jpg" once uploaded to the repo
+const HEADSHOT = "/headshot.jpg"; // TODO: replace with your photo path e.g. "/danial.jpg" once uploaded to the repo
 
 function PhotoOrMonogram({ className = "", style = {} }) {
   if (HEADSHOT) return <img src={HEADSHOT} alt="Muhammad Danial Muzaffar" className={className} style={style} />;
