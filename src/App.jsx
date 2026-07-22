@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   Mail, Workflow, Bot, LineChart, Plug, ArrowRight, ArrowLeft, ExternalLink,
-  Plus, X, Lock, Target, Compass, Trophy, ChevronRight
+  Plus, X, Lock, Target, Compass, Trophy, ChevronRight, Pencil, Trash2
 } from "lucide-react";
 
 const BLUE = "#4A55E1";
@@ -41,19 +41,19 @@ const SEED_PROJECTS = [
     problem: "Manual repricing across hundreds of SKUs meant margins slipped every time a competitor moved first.",
     approach: "Built on n8n with a custom pricing model that pulls competitor data, applies margin floors, and pushes updated prices back to Amazon on a schedule.",
     result: "Pricing now reacts within the hour instead of days, with margin floors that protect profit automatically.",
-    tools: ["n8n", "Amazon SP-API", "Custom pricing model"] },
+    tools: ["n8n", "Amazon SP-API", "Custom pricing model"], link: "" },
   { id: "seed-2", title: "Shopify Support Chatbot", tag: "AI Agent", client: "DTC apparel brand", panel: "blue",
     summary: "An LLM-powered support agent that resolves order-status and return questions instantly.",
     problem: "Support tickets piled up outside business hours, and most were routine order-status questions.",
     approach: "Trained an LLM agent on the store's policies and order data, deployed directly on-site with a clean handoff to a human for anything it can't resolve.",
     result: "First-response time dropped from hours to seconds, and the team now only sees the tickets that actually need a person.",
-    tools: ["LLM agent", "Shopify API", "NLP"] },
+    tools: ["LLM agent", "Shopify API", "NLP"], link: "" },
   { id: "seed-3", title: "Demand Forecast Dashboard", tag: "ML", client: "Multi-brand FBA seller", panel: "light",
     summary: "A forecasting model that predicts restock timing and flags slow movers before cash gets tied up.",
     problem: "Restock decisions were gut-feel, which meant cash sitting in slow inventory while bestsellers went out of stock.",
     approach: "A demand forecasting model trained on sales history and seasonality, surfaced in a simple dashboard the team checks weekly.",
     result: "Restock timing became a data decision instead of a guess, cutting both stockouts and dead stock.",
-    tools: ["Machine learning", "Forecasting", "Dashboard"] },
+    tools: ["Machine learning", "Forecasting", "Dashboard"], link: "" },
 ];
 
 function SectionLabel({ children, dark }) {
@@ -143,19 +143,41 @@ function ProjectPanel({ p }) {
   );
 }
 
-function ProjectCard({ p }) {
+function IconBtn({ onClick, children, title }) {
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClick(); }}
+      className="w-8 h-8 rounded-full bg-white/95 border flex items-center justify-center shadow-sm"
+      style={{ borderColor: BORDER, color: INK }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ProjectCard({ p, editMode, onEdit, onDelete }) {
   const s = PANEL_STYLES[p.panel] || PANEL_STYLES.light;
   return (
-    <a href={`#/projects/${p.id}`} className="rounded-2xl overflow-hidden border block" style={{ borderColor: BORDER }}>
-      <div className="p-6" style={{ backgroundColor: s.bg }}>
-        <p className="font-mono text-xs tracking-widest uppercase mb-3" style={{ color: s.sub }}>{p.tag}</p>
-        <h3 className="font-bold text-lg" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: s.text }}>{p.title}</h3>
-      </div>
-      <div className="p-6 bg-white">
-        <p className="text-sm leading-relaxed mb-4" style={{ color: MUTED }}>{p.summary}</p>
-        <span className="text-sm font-semibold flex items-center gap-1.5" style={{ color: BLUE }}>View case study <ArrowRight size={14} /></span>
-      </div>
-    </a>
+    <div className="relative rounded-2xl overflow-hidden border" style={{ borderColor: BORDER }}>
+      {editMode && (
+        <div className="absolute top-3 right-3 z-10 flex gap-2">
+          <IconBtn title="Edit project" onClick={() => onEdit(p)}><Pencil size={14} /></IconBtn>
+          <IconBtn title="Delete project" onClick={() => onDelete(p.id)}><Trash2 size={14} color="#DC2626" /></IconBtn>
+        </div>
+      )}
+      <a href={`#/projects/${p.id}`} className="block">
+        <div className="p-6" style={{ backgroundColor: s.bg }}>
+          <p className="font-mono text-xs tracking-widest uppercase mb-3" style={{ color: s.sub }}>{p.tag}</p>
+          <h3 className="font-bold text-lg pr-16" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: s.text }}>{p.title}</h3>
+        </div>
+        <div className="p-6 bg-white">
+          <p className="text-sm leading-relaxed mb-4" style={{ color: MUTED }}>{p.summary}</p>
+          <span className="text-sm font-semibold flex items-center gap-1.5" style={{ color: BLUE }}>View case study <ArrowRight size={14} /></span>
+        </div>
+      </a>
+    </div>
   );
 }
 
@@ -294,7 +316,7 @@ function ServicesPage() {
   );
 }
 
-function ProjectsPage({ projects, editMode, onAddClick }) {
+function ProjectsPage({ projects, editMode, onAddClick, onEdit, onDelete }) {
   return (
     <Page>
       <header className="max-w-6xl mx-auto px-6 pt-16 pb-10 flex items-end justify-between flex-wrap gap-4">
@@ -306,13 +328,13 @@ function ProjectsPage({ projects, editMode, onAddClick }) {
         )}
       </header>
       <section className="max-w-6xl mx-auto px-6 pb-20 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {projects.map((p) => <ProjectCard key={p.id} p={p} />)}
+        {projects.map((p) => <ProjectCard key={p.id} p={p} editMode={editMode} onEdit={onEdit} onDelete={onDelete} />)}
       </section>
     </Page>
   );
 }
 
-function ProjectDetailPage({ project, editMode, onRemove }) {
+function ProjectDetailPage({ project, editMode, onEdit, onDelete }) {
   if (!project) {
     return (
       <Page>
@@ -347,7 +369,10 @@ function ProjectDetailPage({ project, editMode, onRemove }) {
         )}
         {p.link && <a href={p.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 mt-4 font-semibold" style={{ color: BLUE }}>Visit project <ExternalLink size={14} /></a>}
         {editMode && (
-          <button onClick={() => onRemove(p.id)} className="block mt-10 text-xs" style={{ color: MUTED }}>remove this project</button>
+          <div className="flex gap-4 pt-6 border-t" style={{ borderColor: BORDER }}>
+            <button onClick={() => onEdit(p)} className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: BLUE }}><Pencil size={14} /> Edit project</button>
+            <button onClick={() => onDelete(p.id)} className="flex items-center gap-1.5 text-sm font-semibold text-red-600"><Trash2 size={14} /> Delete project</button>
+          </div>
         )}
       </div>
     </Page>
@@ -369,29 +394,34 @@ function ContactPage() {
   );
 }
 
-function ProjectForm({ onSave, onClose }) {
-  const [form, setForm] = useState({ title: "", tag: "", client: "", problem: "", approach: "", result: "", tools: "", link: "", panel: "light" });
+function ProjectForm({ initial, onSave, onClose }) {
+  const isEdit = !!initial;
+  const [form, setForm] = useState(() => initial ? {
+    title: initial.title || "", tag: initial.tag || "", client: initial.client || "",
+    problem: initial.problem || "", approach: initial.approach || "", result: initial.result || "",
+    tools: (initial.tools || []).join(", "), link: initial.link || "", panel: initial.panel || "light",
+  } : { title: "", tag: "", client: "", problem: "", approach: "", result: "", tools: "", link: "", panel: "light" });
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const field = (label, key, placeholder, area) => (
     <div>
       <label className="text-xs font-medium" style={{ color: MUTED }}>{label}</label>
       {area ? (
         <textarea value={form[key]} onChange={set(key)} rows={3} placeholder={placeholder}
-          className="mt-1 w-full rounded-lg border px-3 py-2 outline-none focus:border-[#4A55E1]" style={{ borderColor: BORDER }} />
+          className="mt-1 w-full rounded-lg border px-3 py-2.5 text-base outline-none focus:border-[#4A55E1]" style={{ borderColor: BORDER }} />
       ) : (
         <input value={form[key]} onChange={set(key)} placeholder={placeholder}
-          className="mt-1 w-full rounded-lg border px-3 py-2 outline-none focus:border-[#4A55E1]" style={{ borderColor: BORDER }} />
+          className="mt-1 w-full rounded-lg border px-3 py-2.5 text-base outline-none focus:border-[#4A55E1]" style={{ borderColor: BORDER }} />
       )}
     </div>
   );
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-6 my-8">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-lg font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Add a project</h3>
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl bg-white flex flex-col my-4 sm:my-8 max-h-[92vh]">
+        <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b shrink-0" style={{ borderColor: BORDER }}>
+          <h3 className="text-lg font-bold" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>{isEdit ? "Edit project" : "Add a project"}</h3>
           <button onClick={onClose} style={{ color: MUTED }} aria-label="Close"><X size={20} /></button>
         </div>
-        <div className="space-y-4">
+        <div className="px-6 py-5 space-y-4 overflow-y-auto">
           {field("Project title", "title", "e.g. Amazon Repricer Agent")}
           {field("Category tag", "tag", "e.g. Automation, AI Agent, ML")}
           {field("Client (optional)", "client", "e.g. DTC apparel brand")}
@@ -402,16 +432,33 @@ function ProjectForm({ onSave, onClose }) {
           {field("Link (optional)", "link", "https://...")}
           <div>
             <label className="text-xs font-medium" style={{ color: MUTED }}>Panel style</label>
-            <select value={form.panel} onChange={set("panel")} className="mt-1 w-full rounded-lg border px-3 py-2" style={{ borderColor: BORDER }}>
+            <select value={form.panel} onChange={set("panel")} className="mt-1 w-full rounded-lg border px-3 py-2.5 text-base" style={{ borderColor: BORDER }}>
               <option value="light">Light</option><option value="blue">Blue</option><option value="dark">Dark</option>
             </select>
           </div>
+        </div>
+        <div className="px-6 pb-6 pt-2 shrink-0">
           <button
             disabled={!form.title || !form.problem}
-            onClick={() => onSave({ ...form, tools: form.tools.split(",").map((t) => t.trim()).filter(Boolean) })}
-            className="w-full rounded-lg text-white font-semibold py-2.5 flex items-center justify-center gap-2 disabled:opacity-40" style={{ backgroundColor: BLUE }}>
-            Publish project <ArrowRight size={16} />
+            onClick={() => onSave({ ...form, tools: form.tools.split(",").map((t) => t.trim()).filter(Boolean) }, initial ? initial.id : null)}
+            className="w-full rounded-lg text-white font-semibold py-3 flex items-center justify-center gap-2 disabled:opacity-40" style={{ backgroundColor: BLUE }}>
+            {isEdit ? "Save changes" : "Publish project"} <ArrowRight size={16} />
           </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmDelete({ onConfirm, onCancel }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-6">
+        <h3 className="text-lg font-bold mb-2" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Delete this project?</h3>
+        <p className="text-sm mb-6" style={{ color: MUTED }}>This can't be undone.</p>
+        <div className="flex gap-3">
+          <button onClick={onCancel} className="flex-1 rounded-lg py-2.5 font-semibold border" style={{ borderColor: BORDER, color: INK }}>Cancel</button>
+          <button onClick={onConfirm} className="flex-1 rounded-lg py-2.5 font-semibold text-white bg-red-600">Delete</button>
         </div>
       </div>
     </div>
@@ -431,7 +478,7 @@ function GateModal({ onClose, onUnlock }) {
         </div>
         <input type="password" value={code} onChange={(e) => { setCode(e.target.value); setErr(false); }}
           placeholder="Passcode" onKeyDown={(e) => e.key === "Enter" && attempt()}
-          className="w-full rounded-lg border px-3 py-2 outline-none focus:border-[#4A55E1]" style={{ borderColor: BORDER }} />
+          className="w-full rounded-lg border px-3 py-2.5 text-base outline-none focus:border-[#4A55E1]" style={{ borderColor: BORDER }} />
         {err && <p className="text-red-500 text-xs mt-2">That's not it — try again.</p>}
         <button onClick={attempt} className="w-full mt-4 rounded-lg py-2.5 font-semibold text-white" style={{ backgroundColor: BLUE }}>Unlock</button>
       </div>
@@ -455,6 +502,8 @@ export default function Portfolio() {
   const [editMode, setEditMode] = useState(false);
   const [showGate, setShowGate] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -470,22 +519,38 @@ export default function Portfolio() {
     try { await window.storage.set("projects_v3", JSON.stringify(next), true); } catch (e) { console.error(e); }
   };
 
-  const addProject = (form) => {
-    const id = `p-${Date.now()}`;
-    persist([{ id, ...form, summary: form.problem }, ...projects]);
-    setShowForm(false);
-    window.location.hash = `#/projects/${id}`;
+  const openAdd = () => { setEditingProject(null); setShowForm(true); };
+  const openEdit = (p) => { setEditingProject(p); setShowForm(true); };
+
+  const saveProject = (form, existingId) => {
+    if (existingId) {
+      persist(projects.map((p) => (p.id === existingId ? { ...p, ...form, summary: form.problem } : p)));
+      setShowForm(false);
+      setEditingProject(null);
+      window.location.hash = `#/projects/${existingId}`;
+    } else {
+      const id = `p-${Date.now()}`;
+      persist([{ id, ...form, summary: form.problem }, ...projects]);
+      setShowForm(false);
+      window.location.hash = `#/projects/${id}`;
+    }
   };
-  const removeProject = (id) => { persist(projects.filter((p) => p.id !== id)); window.location.hash = "#/projects"; };
+
+  const requestDelete = (id) => setDeleteTarget(id);
+  const confirmDelete = () => {
+    persist(projects.filter((p) => p.id !== deleteTarget));
+    setDeleteTarget(null);
+    if (route.startsWith("#/projects/")) window.location.hash = "#/projects";
+  };
 
   let body;
   if (route === "#/" || route === "") body = <HomePage projects={projects} />;
   else if (route === "#/about") body = <AboutPage />;
   else if (route === "#/services") body = <ServicesPage />;
-  else if (route === "#/projects") body = <ProjectsPage projects={projects} editMode={editMode} onAddClick={() => setShowForm(true)} />;
+  else if (route === "#/projects") body = <ProjectsPage projects={projects} editMode={editMode} onAddClick={openAdd} onEdit={openEdit} onDelete={requestDelete} />;
   else if (route.startsWith("#/projects/")) {
     const id = route.replace("#/projects/", "");
-    body = <ProjectDetailPage project={projects.find((p) => p.id === id)} editMode={editMode} onRemove={removeProject} />;
+    body = <ProjectDetailPage project={projects.find((p) => p.id === id)} editMode={editMode} onEdit={openEdit} onDelete={requestDelete} />;
   } else if (route === "#/contact") body = <ContactPage />;
   else body = <HomePage projects={projects} />;
 
@@ -505,8 +570,14 @@ export default function Portfolio() {
           <Lock size={11} /> owner
         </button>
       )}
+      {editMode && (
+        <div className="fixed bottom-5 right-5 z-30 text-[10px] flex items-center gap-1 bg-[#14161F] text-white rounded-full px-3 py-1.5 shadow-sm">
+          owner mode on
+        </div>
+      )}
       {showGate && <GateModal onClose={() => setShowGate(false)} onUnlock={() => { setEditMode(true); setShowGate(false); }} />}
-      {showForm && <ProjectForm onSave={addProject} onClose={() => setShowForm(false)} />}
+      {showForm && <ProjectForm initial={editingProject} onSave={saveProject} onClose={() => { setShowForm(false); setEditingProject(null); }} />}
+      {deleteTarget && <ConfirmDelete onConfirm={confirmDelete} onCancel={() => setDeleteTarget(null)} />}
     </div>
   );
 }
